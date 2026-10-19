@@ -3074,6 +3074,10 @@ int mt7915_mcu_get_eeprom(struct mt7915_dev *dev, u8 *buf, u32 offset)
 					&req, sizeof(req), true, &skb);
 	if (ret)
 		return ret;
+	if (skb->len < sizeof(*res)) {
+		dev_kfree_skb(skb);
+		return -EINVAL;
+	}
 
 	res = (struct mt7915_mcu_eeprom_info *)skb->data;
 	if (res->valid)
