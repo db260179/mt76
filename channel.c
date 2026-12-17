@@ -29,6 +29,31 @@ mt76_phy_update_channel(struct mt76_phy *phy,
 	return __mt76_set_channel(phy, &phy->main_chandef, false);
 }
 
+static void mt76_phy_mac_work_restart(struct mt76_phy *phy)
+{
+	struct mt76_dev *dev = phy->dev;
+
+	if (test_bit(MT76_STATE_RUNNING, &phy->state) &&
+	    !test_bit(MT76_MCU_RESET, &dev->phy.state) &&
+	    !test_bit(MT76_RESTART, &dev->phy.state))
+		ieee80211_queue_delayed_work(phy->hw, &phy->mac_work, 0);
+}
+
+static struct mt76_phy *
+mt76_vif_roc_phy(struct mt76_dev *dev, struct ieee80211_vif *vif)
+{
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(dev->phys); i++) {
+		struct mt76_phy *phy = dev->phys[i];
+
+		if (phy && phy->roc_vif == vif)
+			return phy;
+	}
+
+	return NULL;
+}
+
 int mt76_add_chanctx(struct ieee80211_hw *hw,
 		     struct ieee80211_chanctx_conf *conf)
 {

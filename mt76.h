@@ -2232,4 +2232,10 @@ mt76_vif_link_phy(struct mt76_vif_link *mlink)
 	return ctx->phy;
 }
 
+static inline bool
+mt76_phy_scanning(struct mt76_phy *phy)
+{
+	return test_bit(MT76_SCANNING, &phy->state);
+}
+
 #endif
